@@ -1,4 +1,4 @@
-## Tuesday
+## Session 1
 ### Introduction
 In this tutorial, you will have a taste of how to analyze ancient metagenomes by exploring the data from [Early Divergent Strains of Yersinia pestis in Eurasia 5,000 Years Ago](https://www.cell.com/fulltext/S0092-8674(15)01322-7). In this study, the authors analyzed human remains dating from 2,800 to 5,000 years ago and by identifying *Yersinia pestis* showed that the plague infection was endemic in the human populations of Eurasia at least 3,000 years before any historical recordings of pandemics. From their summary:
 
@@ -18,19 +18,15 @@ We will reproduce some of the main analyses using the new tools we have been dev
 First let's create a folder where to work on your favorite location in the VM:
 
 ```bash
-mkdir -p ~/ebame8-adna
+mkdir -p ~/ebame8-adna/
 cd ~/ebame8-adna
 ```
 
-And then we will download the following file in the VM:
+And then we will download the following files into the VM:
 
 ```bash
-mamba env create -f https://raw.githubusercontent.com/genomewalker/ebame8/main/ebame8-aDNA-tutorial/environment.yaml
-conda activate ebame8-aDNA-tutorial
-```
-
-```bash
-wget https://raw.githubusercontent.com/genomewalker/ebame8/main/ebame8-aDNA-tutorial/install.sh
+wget --no-cache --no-cookies https://raw.githubusercontent.com/genomewalker/ebame8/main/ebame8-aDNA-tutorial/install.sh
+wget --no-cache --no-cookies https://raw.githubusercontent.com/genomewalker/ebame8/main/ebame8-aDNA-tutorial/install-metaDMG.sh
 ```
 
 and run:
@@ -39,44 +35,40 @@ and run:
 bash install.sh
 ```
 
-This we will create a conda environment with all necessary tools and compile metaDMG-cpp. Once is done, let's activate the environment with:
+And once the conda environments are ready, we will install [metaDMG](https://www.biorxiv.org/content/10.1101/2022.12.06.519264v1.full)
 
 ```bash
-conda activate ebame8-aDNA-tutorial
+conda activate metaDMG
+bash install-metaDMG.sh
+conda deactivate
 ```
 
-And get some basic data:
+Let's get some basic data and extract it:
 
 ```bash
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/vanilla-organelles-virus.tar.gz
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1.tp-mdmg.lca.weight-1.tar.gz
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.dedup.bam
-```
-
-And extract some data we will need for the analyses:
-
-```bash
-tar xvfz vanilla-organelles-virus.tar.gz
-tar xvfz RISE505_MA873_L1.tp-mdmg.lca.weight-1.tar.gz
+wget http://files.metagenomics.eu/ebame8/data.tar
+tar xvf data.tar
 ```
 
 
 <br/>
 <details>
-  <summary>Expand to see all files used</summary>
+  <summary>Expand to see all files that will be created</summary>
 <div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
 <pre>
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/vanilla-organelles-virus/pkg/misc/gtdb-r202-organelles-viruses.len.map
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/vanilla-organelles-virus/pkg/misc/gtdb-r202-organelles-viruses.tax.tsv
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1.tp-mdmg.lca.weight-1.csv.gz
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.bam
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.dedup.bam
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.dedup.filtered.bam
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.dedup.metrics
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.dedup_knee-plot.png
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.dedup_read-length-freqs.json
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.dedup_stats-filtered.tsv.gz
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.dedup_stats.tsv.gz
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.csv.gz
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.extended.derep.fq.gz
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.extended.fq.gz
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.filtered.bam
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162_group-abundances-agg.tsv.gz
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.mapping.fastq.gz
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162_no-multimap.tsv.gz
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.search.tsv
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.sorted.bam
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.sorted.rmdup.bam
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.sorted.rmdup.bam.bai
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.stats.tsv.gz
 <pre>
 </div>
 </details>
@@ -91,25 +83,277 @@ Most of the times, in ancient metagenomics we deal with datasets with a large nu
 | RISE505_MA873_L1.fq.gz | FASTQ  | DNA  | 983,101,129 | 47,168,192,872 | 30      | 48.0    | 101     | 35.0 | 40.0 | 53.0 | 0       | 47   | 97.44  | 94.68  | 44.39 |
 
 
-In this tutorial, we will use a slightly smaller fastq whose reads had been QC'ed, merged, extended, de-replicated and cherry-picked to contain reads from Eukaryota, Viruses and Yersinia.
+In this tutorial, we will use a slightly smaller fastq file with ~5 millions reads:
 
-| file                          | format | type | num_seqs | sum_len   | min_len | avg_len | max_len | Q1   | Q2   | Q3   | sum_gap | N50  | Q20(%) | Q30(%) | GC(%) |
-| :---------------------------- | :----- | :--- | :------- | :-------- | :------ | :------ | :------ | :--- | :--- | :--- | :------ | :--- | :----- | :----- | :---- |
-| RISE505_MA873_L1-cherry.fq.gz | FASTQ  | DNA  | 3290885  | 139764231 | 30      | 42.5    | 101     | 34.0 | 40.0 | 46.0 | 0       | 42   | 96.54  | 92.87  | 42.54 |
+| file                         | format | type | num_seqs | sum_len   | min_len | avg_len | max_len | Q1   | Q2   | Q3   | sum_gap | N50  | Q20(%) | Q30(%) | GC(%) |
+| :--------------------------- | :----- | :--- | :------- | :-------- | :------ | :------ | :------ | :--- | :--- | :--- | :------ | :--- | :----- | :----- | :---- |
+| PRI-TJPGK-CATN-160-162.fq.gz | FASTQ  | DNA  | 5029981  | 259132601 | 30      | 51.5    | 101     | 36.0 | 45.0 | 69.0 | 0       | 56   | 96.76  | 94.06  | 53.51 |
 
 
-We will use the following command to download the file:
 
-```bash
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.fq.gz
+## Extension, dereplication and mapping
+
+Our approach for analysing ancient microbial data is a bit different from what is the norm in the field. After QC'ing our sequences we follow the following steps:
+
+```
+extension -> dereplication -> mapping -> filtering -> damage estimation
 ```
 
-First we will get an overview of which organisms are in our sample by mapping the reads against a database that contains the GTDB r202 representative genomes, all NCBI organelles and a de-replicated version of the viral genomes used in CheckV. We will use the following command to create the bowtie2 db:
+Let's activate the conda environment that we need:
 
 ```bash
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/vanilla-organelles-virus/pkg/genomes/gtdb-r202-organelles-viruses.fna.gz
-bowtie2-build --seed 42 --threads 32 gtdb-r202-organelles-viruses.fna.gz gtdb-r202-organelles-viruses
+conda activate mapping
 ```
+
+One of the first steps we do is to extend the reads by doing very gentle assemblies, but before proceeding let's get some statistics for our fastQ files:
+
+```bash
+seqkit stats -j 5 -T data/fastq/PRI-TJPGK-CATN-160-162.fq.gz | csvtk -t pretty
+```
+
+> ℹ️ seqkit, csvtk and taxonkit are very useful tools. Check them at https://bioinf.shenwei.me/
+
+And extend the reads using bbmap. We will need to do two different steps, first calculate how much [memory](https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/bbnorm-guide/) we need so the extension is deterministic and then do the extension using the estimates:
+
+
+```bash
+MEM=$(loglog.sh seed=1234 k=17 in=data/fastq/PRI-TJPGK-CATN-160-162.fq.gz ignorebadquality 2> >(grep Cardinality) \
+    | awk -vP=0.5 -vB=16 -vH=3 '{{print int( (((B*H)/8)*$2)/P )}}')
+
+tadpole.sh -Xmx10G \
+    k=17 \
+    in=data/fastq/PRI-TJPGK-CATN-160-162.fq.gz \
+    out=PRI-TJPGK-CATN-160-162.extended.fq.gz \
+    mode=extend \
+    ibb=f \
+    prefilter=0 \
+    el=100 er=100 \
+    threads=16 \
+    overwrite=true \
+    trimends=9 \
+    ecc=f ecco=f \
+    filtermem="${MEM}" \
+    conservative=t \
+    ignorebadquality 
+```
+
+> Get the stats of PRI-TJPGK-CATN-160-162.extended.fq.gz
+
+Once the reads have been extended, we will dereplicate them:
+
+```bash 
+seqkit rmdup -j 16 -s -o PRI-TJPGK-CATN-160-162.extended.derep.fq.gz PRI-TJPGK-CATN-160-162.extended.fq.gz
+```
+> Get the stats of PRI-TJPGK-CATN-160-162.extended.derep.fq.gz
+
+Before mapping, we will get the original reads using the extended-dereplicated as a guide. Although we could use this set of reads for mapping, at the moment we prefer not to (any ideas why?):
+
+```bash
+filterbyname.sh in=data/fastq/PRI-TJPGK-CATN-160-162.fq.gz out=PRI-TJPGK-CATN-160-162.mapping.fastq.gz names=PRI-TJPGK-CATN-160-162.extended.derep.fq.gz threads=16 overwrite=t include=t
+```
+
+So finally we have the reads we can use for mapping. Although, we use Bowtie2, we follow a slightly different strategy for mapping:
+
+```bash
+bowtie2 -p 8 -k 100 -D 10 -R 2 \
+    -N 0 -D 5 -R 1 -L 22 -i S,0,2.50 \
+    --np 1 --mp "1,1" --rdg "0,1" --rfg "0,1" --score-min "L,0,-0.1" \
+    -x data/mapping/db/aegenomics.db \
+    -q PRI-TJPGK-CATN-160-162.mapping.fastq.gz --no-unal \
+    | samtools view -F 4 -b > PRI-TJPGK-CATN-160-162.bam
+    samtools sort -@ 2 -m 4G -o PRI-TJPGK-CATN-160-162.sorted.bam PRI-TJPGK-CATN-160-162.bam
+```
+
+The mapping will take some time, download the results from here: 
+```bash
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.sorted.bam
+```
+<br/>
+<details>
+  <summary>Expand for an explanation of the parameters</summary>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
+<pre>
+There's a lot going on in this last command. First, with <b>-k</b> we ask for 100 alignments per read. This is because many of those reads are going to be mapping equally well to multiple references. We can adjust the % identity in <b>--score-min "L,0,-0.1"</b>, where the -0.1 == 90, 0.05 == 95%
+We will do a fast search by using <b>-N 1 -D 5 -R 1 -L 22 -i S,0,2.50</b>. Those are the preset parameters for a fast search in Bowtie2, but with the difference that we are using <b>-N 1</b> to allow a mismatch in the seed to increase sensitivity and we will use.
+
+The part <b>-i S,0,2.5</b> sets the interval function f to f(x) = 1 + 2.5 * sqrt(x), where x is the read length. It means how many seed substrings will generate.
+
+This is just an example for the tutorial, in real life you might want to use:
+
+recommended, good compromise between sensitivity, specificity and speed: <b>-D 15 -R 2 -N 1 -L 22 -i S,1,1.15 --np 1 --mp "1,1" --rdg "0,1" --rfg "0,1" --score-min "L,0,-0.1"</b>
+
+faster: <b>-D 10 -R 2 -N 1 -L 22 -i S,0,2.50 --np 1 --mp "1,1" --rdg "0,1" --rfg "0,1" --score-min "L,0,-0.1"</b>
+
+more sensitive, but ~10X slower: <b>-D 15 -R 2 -N 1 -L 20 -i S,1,1.15  --np 1 --mp "1,1" --rdg "0,1" --rfg "0,1" --score-min "L,0,-0.1"</b>
+
+super sensitive, but ~20X slower (Reduce -L if you want to be more sensitive): <b>-D 15 -R 3 -N 1 -L 20 -i S,1,0.5  --np 1 --mp "1,1" --rdg "0,1" --rfg "0,1" --score-min "L,0,-0.1"</b>
+
+</pre>
+</div>
+</details>
+
+<br />
+
+
+Now we have the reads mapped and ready for the next step!
+
+
+## Filtering
+
+Now is time to remove some noise. As we set `-k 100` for the mapping step, we will have lots of unspecific mappings. Also we will have references with uneven coverage or that the reads are clumped in a few regions. 
+
+
+First we will remove duplicates from the BAM files:
+
+And we will use sambamba to remove duplicates. Sambamba has similar heuristics than Picard, but is way faster:
+
+```bash
+sambamba markdup -r -t 16 -p PRI-TJPGK-CATN-160-162.sorted.bam PRI-TJPGK-CATN-160-162.sorted.rmdup.bam
+```
+
+And then, we will filter our the noise:
+
+```
+filterBAM --chunk-size 5 \
+  --bam PRI-TJPGK-CATN-160-162.sorted.rmdup.bam \
+  -N \
+  -r data/mapping/misc/aegenomics.db.len.map \
+  -A 92 \
+  -a 94 \
+  -n 1000 \
+  -b 0.75 \
+  -B 0.01 \
+  -t 12 \
+  --sort-memory 1G \
+  --include-low-detection \
+  --stats PRI-TJPGK-CATN-160-162.stats.tsv.gz \
+  --stats-filtered PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz \
+  --bam-filtered PRI-TJPGK-CATN-160-162.filtered.bam
+```
+
+<br/>
+<details>
+  <summary>Expand for an explanation of the parameters</summary>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
+<pre>
+There's a lot going on in this last command. We use <b>-N</b> to sort the filtered BAM files by name, so it can be used by metaDMG. The `-r` specifies where we can find the non-concatenated length of the references for the abundance estimation. With `-A` we will only keep those reads with at least 92% ANI and `-a`  will keep those references with at least 94% of average ANI. The `-n` will keep only those references with at least 100 reads mapping.  
+</pre>
+</div>
+</details>
+
+<br />
+
+Let's have a look at the results of the filtering:
+
+```bash
+zcat PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz \
+  | csvtk cut -t -T -f "reference,n_reads,read_ani_mean,read_ani_std,coverage_mean,breadth,exp_breadth,breadth_exp_ratio,norm_entropy,norm_gini,cov_evenness,tax_abund_tad" \
+  | csvtk grep -r -t -v -f reference -p _plas -p _mito \
+  | csvtk sort -t -T -k "n_reads:Nr" \
+  | tabview -
+```
+
+We will explore four different examples to understand the effect of each filter. We will get the references `GCA_002781685.1`, `IMGVR_UViG_3300027782_000260`, `GCA_014380485.1` and one artificial difficult case.
+
+```bash
+printf "GCA_002781685.1\nIMGVR_UViG_3300027782_000260\nGCA_014380485.1" > ref-list.txt
+getRPercId --bam PRI-TJPGK-CATN-160-162.sorted.rmdup.bam --reference-list ref-list.txt --threads 5 --sort-memory 1G
+```
+
+And let's explore the coverage patterns:
+
+```bash
+samtools coverage -w 0 -m GCA_002781685.1.bam 
+samtools coverage -w 0 -m GCA_014380485.1.bam
+samtools coverage -w 0 -m IMGVR_UViG_3300027782_000260.bam 
+```
+
+```bash
+conda deactivate
+```
+
+## Damage
+
+
+No that we have our set of refined references, is time to authenticate them, this means to look for [damage](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3685887/) patterns. We recently developed a new method that can estimate damage over thousands of taxa (LCA mode), references (local mode) or provide a global estimate (global mode).
+
+Let's activate the conda environment that we need:
+
+```bash
+conda activate metaDMG
+```
+
+We will use the LCA mode to have an overview of the potential taxa that might show damage in the sample. First, we need to create the config file:
+
+```bash
+metaDMG config --config-file PRI-TJPGK-CATN-160-162.lca.yaml \
+  --custom-database \
+  --names data/mapping/taxonomy/names.dmp \
+  --nodes data/mapping/taxonomy/nodes.dmp \
+  --acc2tax data/mapping/taxonomy/acc2taxid.map.gz \
+  --metaDMG-cpp /usr/local/bin/metaDMG-cpp \
+  --parallel-samples 1 \
+  --cores-per-sample 16 \
+  --output-dir PRI-TJPGK-CATN-160-162.lca \
+  --max-position 35 \
+  --lca-rank '' \
+  --min-similarity-score 0.92 \
+  --damage-mode lca \
+  --weight-type 1 \
+  PRI-TJPGK-CATN-160-162.filtered.bam
+```
+
+And compute the results:
+
+```bash
+metaDMG compute PRI-TJPGK-CATN-160-162.lca.yaml
+```
+
+Let's launch the interactive dashboard and have a look at the results:
+```bash
+sudo /var/lib/miniforge/envs/metaDMG/bin/metaDMG dashboard -p 443 \
+  --results PRI-TJPGK-CATN-160-162.lca/results/
+```
+
+
+
+
+
+
+
+
+
+```
+metaDMG config --config-file PRI-TJPGK-CATN-160-162.local.yaml \
+  --metaDMG-cpp /usr/local/bin/metaDMG-cpp \
+  --parallel-samples 1 \
+  --cores-per-sample 5 \
+  --output-dir PRI-TJPGK-CATN-160-162.local \
+  --max-position 35 \
+  --min-similarity-score 0.92 \
+  --damage-mode local \
+  PRI-TJPGK-CATN-160-162.filtered.bam
+```
+
+Let's compute:
+```bash 
+metaDMG compute PRI-TJPGK-CATN-160-162.local.yaml
+```
+
+And we will export the results to a CSV:
+
+```bash
+metaDMG convert --add-fit-predictions \
+  --output PRI-TJPGK-CATN-160-162.csv.gz \
+  --results PRI-TJPGK-CATN-160-162.local/results
+```
+
+And also run the LCA mode:
+
+
+
+
+
 
 And map the reads using bowtie2:
 
@@ -279,74 +523,57 @@ metaDMG compute RISE505_MA873_L1-cherry-config.lca.weight-1.yaml
 
 Let's launch the interactive dashboard and have a look at the results:
 ```bash
-sudo /var/lib/miniconda3/envs/ebame8-aDNA-tutorial/bin/metaDMG dashboard -p 443 \
-  --results RISE505_MA873_L1-cherry.tp-mdmg.lca.weight-1/results/
+sudo /var/lib/miniforge/envs/metaDMG/bin/metaDMG dashboard -p 443 \
+  --results PRI-TJPGK-CATN-160-162.lca/results/
 ```
 
 > On your browser use the VM IP address and the 443 port: xxx.xxx.xxx.xxx:443
 
 
-Let's have a look at the whole sample:
-
-Let's launch the interactive dashboard and have a look at the results:
-```bash
-sudo /var/lib/miniconda3/envs/ebame8-aDNA-tutorial/bin/metaDMG dashboard -p 443 \
-  --results RISE505_MA873_L1.tp-mdmg.lca.weight-1/results/
-```
-
 Do we have any taxa with damage?
+
 
 Now we will estimate damage at reference level with the local mode:
 
-```
-metaDMG config --config-file RISE505_MA873_L1-cherry-config.local.weight-1.yaml \
-  --metaDMG-cpp /home/ubuntu/opt/bin/metaDMG-cpp \
+```bash
+metaDMG config --config-file PRI-TJPGK-CATN-160-162.local.yaml \
+  --metaDMG-cpp /usr/local/bin/metaDMG-cpp \
   --parallel-samples 1 \
-  --cores-per-sample 8 \
-  --output-dir RISE505_MA873_L1-cherry.tp-mdmg.local.weight-1 \
+  --cores-per-sample 5 \
+  --output-dir PRI-TJPGK-CATN-160-162.local \
   --max-position 35 \
-  --min-similarity-score 0.95 \
+  --min-similarity-score 0.92 \
   --damage-mode local \
-  --bayesian RISE505_MA873_L1-cherry.dedup.filtered.bam
+  PRI-TJPGK-CATN-160-162.filtered.bam
 ```
 
 Let's compute:
-```bash 
-metaDMG compute RISE505_MA873_L1-cherry-config.local.weight-1.yaml
+
+```bash
+metaDMG compute PRI-TJPGK-CATN-160-162.local.yaml
 ```
 
 And we will export the results to a CSV:
 
 ```bash
 metaDMG convert --add-fit-predictions \
-  --output RISE505_MA873_L1-cherry.tp-mdmg.local.weight-1.csv.gz \
-  --results RISE505_MA873_L1-cherry.tp-mdmg.local.weight-1/results
+  --output PRI-TJPGK-CATN-160-162.csv.gz \
+  --results PRI-TJPGK-CATN-160-162.local/results
 ```
 
-
-And finally we will use this CSV to extract the reads that belong to the genus *Yersinia* and *Homo*:
-
-```
-dReads -m RISE505_MA873_L1-cherry.tp-mdmg.local.weight-1.csv.gz \
-  -t 4 -M 1G \
-  -b RISE505_MA873_L1-cherry.dedup.filtered.bam \
-  -f '{ "damage": 0.1, "significance": 2 }' \
-  --prefix RISE505_MA873_L1-cherry \
-  --taxonomy-file vanilla-organelles-virus/pkg/misc/gtdb-r202-organelles-viruses.tax.tsv \
-  --rank '{"genus": ["Yersinia", "Homo"]}'
-```
+And finally we will use this CSV to extract the reads that belong to the genus *Yersinia*:
 
 ```
-INFO ::: 2022-10-27 21:50:26 ::: Loading metaDMG results...
-INFO ::: 2022-10-27 21:50:26 ::: Loading taxonomy data...
-INFO ::: 2022-10-27 21:50:37 ::: Loading BAM file...
-INFO ::: 2022-10-27 21:50:37 ::: BAM file is not sorted by coordinates, sorting it...
-INFO ::: 2022-10-27 21:50:43 ::: Processing reads...
-INFO ::: 2022-10-27 21:51:08 ::: Saving reads...
-INFO ::: 2022-10-27 21:52:13 ::: Done!
+dReads -m PRI-TJPGK-CATN-160-162.csv.gz \
+  -t 16 -M 1G \
+  -b PRI-TJPGK-CATN-160-162.filtered.bam \
+  -f '{ "MAP_damage": 0.1, "MAP_significance": 2 }' \
+  --prefix PRI-TJPGK-CATN-160-162 \
+  --taxonomy-file data/mapping/misc/aegenomics.tax.tsv \
+  --rank '{"genus": ["g__Yersinia"]}'
 ```
 
-## Saturday
+## Session 2
 ### Introduction
 
 In this tutorial we will analyse ancient plague DNA.
@@ -355,8 +582,8 @@ In this tutorial we will analyse ancient plague DNA.
 
 First load the environment if not loaded:
 
-```
-conda activate ebame8-aDNA-tutorial
+```bash
+conda activate mapping
 ```
 
 We will map our putative ancient plague sequencing reads against the reference genomes of three different species of Yersinia
@@ -378,7 +605,7 @@ wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/009/730/055/GCF_009730055.1_AS
 
 gunzip *gz
 
-wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505.fq.gz
+wget http://files.metagenomics.eu/ebame8/RISE505.fq.gz
 ```
 
 We will use `bowtie2` to map our sequencing reads to these reference genomes. To do so we first need to build an index for each reference
@@ -443,9 +670,9 @@ To authenticate our data we need to examine whether the mapped reads show fragme
 You can check the plots generated by mapDamage2 here:
 
 ```
-http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505.GCF_000009065.1_ASM906v1.tar.gz
-http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505.GCF_000834295.1_ASM83429v1.tar.gz
-http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505.GCF_009730055.1_ASM973005v1.tar.gz
+http://files.metagenomics.eu/ebame8/RISE505.GCF_000009065.1_ASM906v1.tar.gz
+http://files.metagenomics.eu/ebame8/RISE505.GCF_000834295.1_ASM83429v1.tar.gz
+http://files.metagenomics.eu/ebame8/RISE505.GCF_009730055.1_ASM973005v1.tar.gz
 ```
 
 
@@ -474,4 +701,4 @@ We compute coverage histograms for all features in the `gff` file using
 samtools view -q20 -bh results/RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam | bedtools coverage -a data/GCF_000009065.1_ASM906v1_genomic.gff -b stdin -hist > results/RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.genes.coverage.tsv
 ```
 
-Now we have all primary results in place for further analysis and visualisation using R. You can download the necessary data and scripts to your computer using one of the following links [zip](http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/ancient_pathogens.zip) or [tar.gz](http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/ancient_pathogens.tar.gz)
+Now we have all primary results in place for further analysis and visualisation using R. You can download the necessary data and scripts to your computer using one of the following links [zip](http://files.metagenomics.eu/ebame8/ancient_pathogens.zip) or [tar.gz](http://files.metagenomics.eu/ebame8/ancient_pathogens.tar.gz)
