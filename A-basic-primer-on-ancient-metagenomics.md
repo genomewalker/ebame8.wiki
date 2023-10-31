@@ -391,9 +391,9 @@ We will map our putative ancient plague sequencing reads against the reference g
 Download the reference genomes
 
 ```bash
-mkdir -p ~/ebame8-adna/saturday/data
-mkdir -p ~/ebame8-adna/saturday/results
-cd ~/ebame8-adna/saturday/data
+mkdir -p ~/ebame8-adna/session2/data
+mkdir -p ~/ebame8-adna/session2/results
+cd ~/ebame8-adna/session2/data
 
 wget http://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/009/065/GCF_000009065.1_ASM906v1/GCF_000009065.1_ASM906v1_genomic.fna.gz
 wget http://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/834/295/GCF_000834295.1_ASM83429v1/GCF_000834295.1_ASM83429v1_genomic.fna.gz
