@@ -370,47 +370,6 @@ dReads -m PRI-TJPGK-CATN-160-162.csv.gz \
   --rank '{"genus": ["g__Yersinia"]}'
 ```
 
-### Assessing damage
-
-No that we have our set of refined references, is time to authenticate them, this means to look for [damage](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3685887/) patterns. We recently developed a new method that can estimate damage over thousands of taxa (LCA mode), references (local mode) or provide a global estimate (global mode).
-
-We will use the LCA mode to have an overview of the potential taxa that might show damage in the sample. First, we need to create the config file:
-
-```bash
-metaDMG config --config-file RISE505_MA873_L1-cherry-config.lca.weight-1.yaml \
-  --custom-database \
-  --names vanilla-organelles-virus/pkg/taxonomy/names.dmp \
-  --nodes vanilla-organelles-virus/pkg/taxonomy/nodes.dmp \
-  --acc2tax vanilla-organelles-virus/pkg/taxonomy/acc2taxid.map.gz \
-  --metaDMG-cpp /home/ubuntu/opt/bin/metaDMG-cpp \
-  --parallel-samples 1 \
-  --cores-per-sample 8 \
-  --output-dir RISE505_MA873_L1-cherry.tp-mdmg.lca.weight-1 \
-  --max-position 35 \
-  --lca-rank '' ' ' \
-  --min-similarity-score 0.95 \
-  --damage-mode lca \
-  --weight-type 1 \
-  --bayesian RISE505_MA873_L1-cherry.dedup.filtered.bam
-```
-
-And compute the results:
-
-```bash
-metaDMG compute RISE505_MA873_L1-cherry-config.lca.weight-1.yaml
-```
-
-Let's launch the interactive dashboard and have a look at the results:
-```bash
-sudo /var/lib/miniforge/envs/metaDMG/bin/metaDMG dashboard -p 443 \
-  --results PRI-TJPGK-CATN-160-162.lca/results/
-```
-
-> On your browser use the VM IP address and the 443 port: xxx.xxx.xxx.xxx:443
-
-
-Do we have any taxa with damage?
-
 
 ## Session 2
 ### Introduction
