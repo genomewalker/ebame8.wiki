@@ -360,7 +360,7 @@ And finally we will use this CSV to extract the reads that belong to the genus *
 
 ```bash
 dReads -m PRI-TJPGK-CATN-160-162.csv.gz \
-  -t 16 -M 1G \
+  -t 8 -M 1G \
   -b PRI-TJPGK-CATN-160-162.filtered.bam \
   -f '{ "MAP_damage": 0.1, "MAP_significance": 2 }' \
   --prefix PRI-TJPGK-CATN-160-162 \
