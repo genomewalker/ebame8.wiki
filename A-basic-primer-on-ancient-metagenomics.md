@@ -91,7 +91,7 @@ In this tutorial, we will use a slightly smaller fastq file with ~5 millions rea
 
 
 
-## Extension, dereplication and mapping
+### Extension, dereplication and mapping
 
 Our approach for analysing ancient microbial data is a bit different from what is the norm in the field. After QC'ing our sequences we follow the following steps:
 
@@ -198,7 +198,7 @@ super sensitive, but ~20X slower (Reduce -L if you want to be more sensitive): <
 Now we have the reads mapped and ready for the next step!
 
 
-## Filtering
+### Filtering
 
 Now is time to remove some noise. As we set `-k 100` for the mapping step, we will have lots of unspecific mappings. Also we will have references with uneven coverage or that the reads are clumped in a few regions. 
 
@@ -272,7 +272,7 @@ samtools coverage -w 0 -m IMGVR_UViG_3300027782_000260.bam
 conda deactivate
 ```
 
-## Damage
+### Damage
 
 
 No that we have our set of refined references, is time to authenticate them, this means to look for [damage](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3685887/) patterns. We recently developed a new method that can estimate damage over thousands of taxa (LCA mode), references (local mode) or provide a global estimate (global mode).
@@ -320,8 +320,6 @@ sudo /var/lib/miniforge/envs/metaDMG/bin/metaDMG dashboard -p 443 \
 
 Do we have any taxa with damage?
 
-
-Now we will estimate damage at reference level with the local mode:
 
 <br/>
 <details>
