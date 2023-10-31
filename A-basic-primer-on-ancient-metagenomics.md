@@ -253,7 +253,7 @@ zcat PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz \
   | tabview -
 ```
 
-We will explore four different examples to understand the effect of each filter. We will get the references `GCA_002781685.1`, `IMGVR_UViG_3300027782_000260`, `GCA_014380485.1` and one artificial difficult case.
+We will explore three different examples to understand the effect of each filter. We will get the references `GCA_002781685.1`, `IMGVR_UViG_3300027782_000260`, `GCA_014380485.1`.
 
 ```bash
 printf "GCA_002781685.1\nIMGVR_UViG_3300027782_000260\nGCA_014380485.1" > ref-list.txt
@@ -315,15 +315,21 @@ sudo /var/lib/miniforge/envs/metaDMG/bin/metaDMG dashboard -p 443 \
   --results PRI-TJPGK-CATN-160-162.lca/results/
 ```
 
+> On your browser use the VM IP address and the 443 port: xxx.xxx.xxx.xxx:443
 
 
+Do we have any taxa with damage?
 
 
+Now we will estimate damage at reference level with the local mode:
 
+<br/>
+<details>
+  <summary>Expand for local mode damage estimation</summary>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
+<pre>
 
-
-
-```
+```bash
 metaDMG config --config-file PRI-TJPGK-CATN-160-162.local.yaml \
   --metaDMG-cpp /usr/local/bin/metaDMG-cpp \
   --parallel-samples 1 \
@@ -333,163 +339,36 @@ metaDMG config --config-file PRI-TJPGK-CATN-160-162.local.yaml \
   --min-similarity-score 0.92 \
   --damage-mode local \
   PRI-TJPGK-CATN-160-162.filtered.bam
-```
 
-Let's compute:
-```bash 
 metaDMG compute PRI-TJPGK-CATN-160-162.local.yaml
-```
 
-And we will export the results to a CSV:
-
-```bash
 metaDMG convert --add-fit-predictions \
   --output PRI-TJPGK-CATN-160-162.csv.gz \
   --results PRI-TJPGK-CATN-160-162.local/results
 ```
-
-And also run the LCA mode:
-
-
-
-
-
-
-And map the reads using bowtie2:
-
-```bash
-bowtie2 -x gtdb-r202-organelles-viruses \
-    -p 8 \
-    -q -U RISE505_MA873_L1-cherry.fq.gz \
-    -k 250 --np 1 --mp "1,1" --rdg "0,1" --rfg "0,1" --score-min "L,0,-0.05" --very-sensitive --no-unal \
-    | samtools view -F 4 -b \
-    | samtools sort -@ 32 -m 8G -o RISE505_MA873_L1.bam
-```
-
-<details>
-  <summary>Click to download the intermediate results</summary>
-<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
-<pre>wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/RISE505_MA873_L1-cherry.bam</pre>
+</pre>
 </div>
 </details>
 
-<br/>
+<br />
 
-There's a lot going on in this last command. First, with `-k` we ask for `250` alignments per read. This is because many of those reads are going to be mapping equally well to multiple references. With this in mind, we will filter many of these noise references with `bam-filter` and use the ability of metaDMG to identify damage over different taxonomic ranks using [LCA](https://en.wikipedia.org/wiki/Lowest_common_ancestor). The next set of parameters (`--np 1 --mp "1,1" --rdg "0,1" --rfg "0,1" --score-min "L,0,-0.05"`) modify how `bowtie2` scores the alignments. In this case, we ask that bowtie only reports those alignments with at least 95% identity. Finally, we ask for very sensitive alignments with `--very-sensitive` and we don't want to report unaligned reads with `--no-unal`. The next part of the command is to convert the SAM file to a BAM file and sort it. We will use `samtools` for this.
-
-
-Let's check how much did we align:
-```
-3290885 reads; of these:
-  3290885 (100.00%) were unpaired; of these:
-    2536 (0.08%) aligned 0 times
-    918379 (27.91%) aligned exactly 1 time
-    2369970 (72.02%) aligned >1 times
-99.92% overall alignment rate
-```
-
-This is not a realistic example, so usually you will not get this high alignment rate. The one for the real dataset is:
-
-```
-877238976 reads; of these:
-  877238976 (100.00%) were unpaired; of these:
-    838095918 (95.54%) aligned 0 times
-    11816165 (1.35%) aligned exactly 1 time
-    27326893 (3.12%) aligned >1 times
-4.46% overall alignment rate
-```
-
-Let's have a look how many alignments we have in the BAM file:
+We will download the results from the local damage estimation from:
 
 ```bash
-# 115,828,894
-samtools view RISE505_MA873_L1-cherry.bam | wc -l 
+wget http://files.metagenomics.eu/ebame8/results/PRI-TJPGK-CATN-160-162.csv.gz
 ```
 
-
-After we got our reads mapped and sorted, we will remove duplicates with [Picard](https://gatk.broadinstitute.org/hc/en-us/articles/360037052812-MarkDuplicates-Picard-). We already have removed many duplicates when we extended and dereplicated the reads, but is always need to have a second look.
+And finally we will use this CSV to extract the reads that belong to the genus *Yersinia*:
 
 ```bash
-picard -Xms2g -Xmx100g MarkDuplicates \
-    -INPUT RISE505_MA873_L1.bam \
-    -OUTPUT RISE505_MA873_L1.dedup.tmp.bam \
-    -METRICS_FILE RISE505_MA873_L1.dedup.metrics \
-    -ASO coordinate \
-    -VALIDATION_STRINGENCY LENIENT \
-    -MAX_FILE_HANDLES_FOR_READ_ENDS_MAP 1000 \
-    -REMOVE_DUPLICATES TRUE
+dReads -m PRI-TJPGK-CATN-160-162.csv.gz \
+  -t 16 -M 1G \
+  -b PRI-TJPGK-CATN-160-162.filtered.bam \
+  -f '{ "MAP_damage": 0.1, "MAP_significance": 2 }' \
+  --prefix PRI-TJPGK-CATN-160-162 \
+  --taxonomy-file data/mapping/misc/aegenomics.tax.tsv \
+  --rank '{"genus": ["g__Yersinia"]}'
 ```
-
-
-<details>
-  <summary>Click to download the intermediate results</summary>
-<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
-<pre>wget http://files.metagenomics.eu/ebame8/ebame8-aDNA-tutorials/vanilla-organelles-virus/RISE505_MA873_L1.dedup.bam</pre>
-</div>
-</details>
-
-<br/>
-
-As expected, we didn't remove so many duplicates in this reduced dataset. Let's check what happened in the real one:
-
-
-Now is time to remove some noise. As we set `-k 250` for the mapping step, we will have lots of unspecific mappings. Also we will have references with uneven coverage or that the reads are clumped in a few regions. In the next command we will remove those references with less than 10000 reads, a breadth_exp_ratio > 0.75 and a coverage evenness > 0.25: 
-
-```bash
-filterBAM --chunk-size 1 \
-  -r vanilla-organelles-virus/pkg/misc/gtdb-r202-organelles-viruses.len.map \
-  -N -m 1G -t 8 -n 10000 -b 0.75 -c 0.25 RISE505_MA873_L1-cherry.dedup.bam
-```
-
-```
-INFO ::: 2022-10-27 15:20:50 ::: Loading BAM file
-INFO ::: 2022-10-27 15:20:51 ::: Found 125,408 reference sequences
-INFO ::: 2022-10-27 15:20:51 ::: Removing references without mappings or less than 10000 reads...
-INFO ::: 2022-10-27 15:20:52 ::: Keeping 1,627 references
-INFO ::: 2022-10-27 15:20:52 ::: Getting stats for each reference...
-INFO ::: 2022-10-27 15:28:05 ::: Writing reference statistics to RISE505_MA873_L1-cherry.dedup_stats.tsv.gz
-INFO ::: 2022-10-27 15:28:05 ::: Finding knee point for the gini and entropy values...
-INFO ::: 2022-10-27 15:28:05 ::: Knee point found: gini=0.5, entropy=0.848
-INFO ::: 2022-10-27 15:28:05 ::: Knee point figure saved at kneedle.png
-INFO ::: 2022-10-27 15:28:07 ::: Filtering stats...
-INFO ::: 2022-10-27 15:28:07 ::: min_read_count >= 10000 & min_read_length >= 30 & min_read_ani >= 90.0 & min_expected_breadth_ratio >= 0.75 &  min_breadth >= 0 & min_coverage_evenness >= 0.25 & min_norm_entropy >= 0.848 & min_norm_gini <= 0.5
-INFO ::: 2022-10-27 15:28:07 ::: Saving filtered stats...
-INFO ::: 2022-10-27 15:28:07 ::: Writing filtered BAM file... (be patient)
-INFO ::: 2022-10-27 15:28:07 ::: Filtering BAM file...
-INFO ::: 2022-10-27 15:28:20 ::: Sorting BAM file by read name...
-INFO ::: 2022-10-27 15:28:27 ::: ALL DONE.
-```
-
-
-Let's see how much noise did we remove:
-
-```bash
-#nalns: 3,550,583
-samtools view RISE505_MA873_L1-cherry.dedup.filtered.bam | wc -l
-# 69,178
-samtools view RISE505_MA873_L1-cherry.dedup.bam | cut -f3 | sort -u | wc -l
-# 1,627
-zcat RISE505_MA873_L1-cherry.dedup_stats.tsv.gz | sed '1d' | wc -l
-# 13
-zcat RISE505_MA873_L1-cherry.dedup_stats-filtered.tsv.gz | sed '1d' | wc -l
-```
-
-We removed quite a large number of references. FilterBAM produces a large number of values for each reference:
-
-```bash
-zcat RISE505_MA873_L1-cherry.dedup_stats-filtered.tsv.gz  | tabview -
-```
-
-The ones that are interesting to look at are:
-
-```bash
-zcat RISE505_MA873_L1-cherry.dedup_stats-filtered.tsv.gz \
-  | csvtk cut -t -T -f "reference,n_reads,read_ani_mean,read_ani_std,coverage_mean,breadth,breadth_exp_ratio,norm_entropy,norm_gini,cov_evenness,tax_abund_read" \
-  | csvtk sort -t -T -k "n_reads:Nr" \
-  | tabview -
-```
-
-To which organisms do the accessions belong?
 
 ### Assessing damage
 
@@ -532,46 +411,6 @@ sudo /var/lib/miniforge/envs/metaDMG/bin/metaDMG dashboard -p 443 \
 
 Do we have any taxa with damage?
 
-
-Now we will estimate damage at reference level with the local mode:
-
-```bash
-metaDMG config --config-file PRI-TJPGK-CATN-160-162.local.yaml \
-  --metaDMG-cpp /usr/local/bin/metaDMG-cpp \
-  --parallel-samples 1 \
-  --cores-per-sample 5 \
-  --output-dir PRI-TJPGK-CATN-160-162.local \
-  --max-position 35 \
-  --min-similarity-score 0.92 \
-  --damage-mode local \
-  PRI-TJPGK-CATN-160-162.filtered.bam
-```
-
-Let's compute:
-
-```bash
-metaDMG compute PRI-TJPGK-CATN-160-162.local.yaml
-```
-
-And we will export the results to a CSV:
-
-```bash
-metaDMG convert --add-fit-predictions \
-  --output PRI-TJPGK-CATN-160-162.csv.gz \
-  --results PRI-TJPGK-CATN-160-162.local/results
-```
-
-And finally we will use this CSV to extract the reads that belong to the genus *Yersinia*:
-
-```
-dReads -m PRI-TJPGK-CATN-160-162.csv.gz \
-  -t 16 -M 1G \
-  -b PRI-TJPGK-CATN-160-162.filtered.bam \
-  -f '{ "MAP_damage": 0.1, "MAP_significance": 2 }' \
-  --prefix PRI-TJPGK-CATN-160-162 \
-  --taxonomy-file data/mapping/misc/aegenomics.tax.tsv \
-  --rank '{"genus": ["g__Yersinia"]}'
-```
 
 ## Session 2
 ### Introduction
